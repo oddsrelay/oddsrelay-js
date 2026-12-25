@@ -1,7 +1,7 @@
 # oddsrelay
 
 The JavaScript and TypeScript client for the OddsRelay sports betting odds API: raw bookmaker odds for the UK & Ireland
-and more regions, UK and Irish bookmakers matched to exchange lay prices, in-play prices, historical odds, sports, events
+and 20 more regions, UK and Irish bookmakers matched to exchange lay prices, in-play prices, historical odds, sports, events
 and coverage, with the token meter on every reply.
 
 Use it for an odds comparison, an arbitrage finder, an oddsmatcher for matched betting, a horse racing board, or a model
@@ -119,6 +119,7 @@ Parameters:
 
 - Lists can be arrays or comma strings: `sports: ["soccer", "tennis"]` and `sports: "soccer,tennis"` send the same thing.
 - `true` and `false` are sent as strings. `undefined` and `null` are left out.
+- An `eventIds` list with no id in it throws, because the API would answer it with every event. Leave it out to ask for every event.
 - Anything else you pass is sent as given, and the API answers `400 bad_request` for an unknown parameter.
 - `format: "bare"` returns just the rows array, and the return type follows.
 
