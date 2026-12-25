@@ -1,0 +1,17 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "OddsRelay for JavaScript and TypeScript",
+  "description": "TypeScript and JavaScript client for the OddsRelay sports betting odds API: bookmaker odds for the UK & Ireland and 20 more regions, UK bookmakers matched to exchange lay prices, in-play and historical odds as JSON. For odds comparison, arbitrage and matched betting tools, horse racing boards and models on past prices.",
+  "excludeFolders": [
+    "test"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "rules": [
+    "Read the API key from the ODDSRELAY_KEY environment variable, on the server. Never write a key in code or send one to a browser.",
+    "Pass maxTokens on calls that spend tokens: the client asks for the price first, at no cost, and throws OverBudgetError when it is higher.",
+    "Matched boards, such as standard, each-way and 2up, are served for region uk alone. For any other region read raw()."
+  ]
+}
