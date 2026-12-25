@@ -1,8 +1,11 @@
 # oddsrelay
 
-The OddsRelay API client for JavaScript and TypeScript: raw bookmaker odds for the UK & Ireland and more regions,
-UK and Irish bookmakers matched to exchange lay prices, in-play prices, historical odds, sports, events and
-coverage, with the token meter on every reply.
+The JavaScript and TypeScript client for the OddsRelay sports betting odds API: raw bookmaker odds for the UK & Ireland
+and more regions, UK and Irish bookmakers matched to exchange lay prices, in-play prices, historical odds, sports, events
+and coverage, with the token meter on every reply.
+
+Use it for an odds comparison, an arbitrage finder, an oddsmatcher for matched betting, a horse racing board, or a model
+on past football, tennis or NBA prices.
 
 - No runtime dependencies. It uses the `fetch` built into Node 18 and later.
 - ESM with TypeScript types. Return types follow your parameters (`format`, `quote`).

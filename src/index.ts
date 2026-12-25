@@ -302,7 +302,10 @@ function query(params: QueryParams = {}): string {
   const q = new URLSearchParams();
   for (const [name, value] of Object.entries(params)) {
     if (value === undefined || value === null) continue;
-    q.set(name, typeof value === "object" ? value.join(",") : String(value));
+    const text = typeof value === "object" ? value.join(",") : String(value);
+    // The API reads an empty one as every event, at the whole board's price.
+    if (name === "eventIds" && !text) throw new Error("eventIds is empty: name at least one id, or leave eventIds out to ask for every event");
+    q.set(name, text);
   }
   const s = q.toString().replace(/%2C/gi, ",");
   return s ? `?${s}` : "";
