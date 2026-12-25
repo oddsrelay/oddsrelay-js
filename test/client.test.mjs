@@ -50,7 +50,7 @@ test("sends the key as a Bearer header from ODDSRELAY_KEY, never in the URL, and
   }
 });
 
-test("an empty list of event ids is refused, not sent: the API reads it as every event, at the whole board's price", async () => {
+test("an empty list of event ids is refused, not sent: it matches no event, and an empty reply would hide the mistake", async () => {
   const { fetch, calls } = stub([200, "{}", json]);
   const client = new OddsRelay({ apiKey: KEY, fetch });
   await assert.rejects(client.raw({ region: "uk", eventIds: [] }), /eventIds is empty/);

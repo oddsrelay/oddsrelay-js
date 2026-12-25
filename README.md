@@ -119,7 +119,7 @@ Parameters:
 
 - Lists can be arrays or comma strings: `sports: ["soccer", "tennis"]` and `sports: "soccer,tennis"` send the same thing.
 - `true` and `false` are sent as strings. `undefined` and `null` are left out.
-- An `eventIds` list with no id in it throws, because the API would answer it with every event. Leave it out to ask for every event.
+- An `eventIds` list with no id in it throws: it matches no event, and an empty reply would hide the mistake. Leave it out to ask for every event.
 - Anything else you pass is sent as given, and the API answers `400 bad_request` for an unknown parameter.
 - `format: "bare"` returns just the rows array, and the return type follows.
 
@@ -143,6 +143,9 @@ Each region has its own archive with its own first day. A date before it throws 
 `date_out_of_range`, and `err.body.earliest` and `err.body.latest` give the range that region holds. Outside `uk`
 the archive holds bookmakers only. A file is charged in full when its download starts; `quote: true` or `maxTokens`
 prices it first.
+
+A day's closing prices, and its closing file, can list a match twice, once for each stay on the board: one event id, and a
+start and prices for each. So never key rows on the id alone.
 
 ## Event states
 
