@@ -303,8 +303,8 @@ function query(params: QueryParams = {}): string {
   for (const [name, value] of Object.entries(params)) {
     if (value === undefined || value === null) continue;
     const text = typeof value === "object" ? value.join(",") : String(value);
-    // The API reads an empty one as every event, at the whole board's price.
-    if (name === "eventIds" && !text) throw new Error("eventIds is empty: name at least one id, or leave eventIds out to ask for every event");
+    // The API reads one with no id in it (empty, or commas and blanks) as every event, at the whole board's price.
+    if (name === "eventIds" && !/[^,\s]/.test(text)) throw new Error("eventIds is empty: name at least one id, or leave eventIds out to ask for every event");
     q.set(name, text);
   }
   const s = q.toString().replace(/%2C/gi, ",");

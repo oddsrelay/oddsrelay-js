@@ -55,6 +55,7 @@ test("an empty list of event ids is refused, not sent: the API reads it as every
   const client = new OddsRelay({ apiKey: KEY, fetch });
   await assert.rejects(client.raw({ region: "uk", eventIds: [] }), /eventIds is empty/);
   await assert.rejects(client.eventsState({ region: "uk", eventIds: "" }), /eventIds is empty/);
+  await assert.rejects(client.raw({ region: "uk", eventIds: [" ", ""] }), /eventIds is empty/);
   assert.equal(calls.length, 0);
   await client.raw({ region: "uk", eventIds: ["a", "b"] });
   assert.equal(calls[0].url, "https://api.oddsrelay.io/v2/odds/raw?region=uk&eventIds=a,b");
