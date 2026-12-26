@@ -77,9 +77,11 @@ Raw prices, in-play prices, event states and historical odds come from every reg
 one code, or several international codes in one call (`uk` is always asked alone). Every other method takes one code.
 
 ```js
-const page = await client.raw({ region: "us", sports: "basketball" });
-const both = await client.raw({ region: ["us", "global"], sports: "basketball" }); // one board, priced as the two together
-const live = await client.raw({ region: "us", sports: "basketball", inPlay: "only" }); // prices on events in play
+const page = await client.raw({ region: "us", sports: "basketball", markets: "h2h" });
+// one board, priced as the two together
+const both = await client.raw({ region: ["us", "global"], sports: "basketball", markets: "h2h" });
+// prices on events in play
+const live = await client.raw({ region: "us", sports: "basketball", markets: "h2h", inPlay: "only" });
 ```
 
 - The matched boards and the exchanges are served for `uk` only: elsewhere `odds()` throws an `OddsRelayError` with
@@ -121,7 +123,8 @@ Parameters:
 - `true` and `false` are sent as strings. `undefined` and `null` are left out.
 - An `eventIds` list with no id in it throws: it matches no event, and an empty reply would hide the mistake. Leave it out to ask for every event.
 - Anything else you pass is sent as given, and the API answers `400 bad_request` for an unknown parameter.
-- `format: "bare"` returns just the rows array, and the return type follows.
+- `format: "bare"` returns just the rows array, and the return type follows. The next page's cursor is then
+  `res.headers.get("x-next-cursor")`.
 
 Responses are the API's JSON, untouched. Fields added to the API after this version still arrive.
 
@@ -192,7 +195,7 @@ import { OverBudgetError } from "oddsrelay";
 
 try {
   // budget: the most tokens you are willing to spend on this one call
-  const res = await client.raw({ region: "uk", sports: "tennis" }, { maxTokens: budget });
+  const res = await client.raw({ region: "uk", sports: "tennis", markets: "h2h" }, { maxTokens: budget });
 } catch (err) {
   if (err instanceof OverBudgetError) console.log(`quote was ${err.quote.cost}: narrow the filters`);
   else throw err;
@@ -201,19 +204,32 @@ try {
 
 ## Conditional polling
 
-The client keeps the ETag of each URL it has read and sends it back as `If-None-Match`. When nothing has changed,
-the API answers 304 with no body, which is not charged, and the result has `notModified: true`. Keep the last
-full reply and swap it only when new data arrives:
+The client keeps the ETag of each URL it has read and sends it back as `If-None-Match`. Ask for odds with
+`format: "bare"`, and a reply that hasn't changed is a 304, which is free. It has no body, so keep the last list:
 
 ```js
-let board;
+let events = [];
 
-async function refresh() {
-  const res = await client.odds("standard", { region: "uk", sports: "soccer" });
-  if (!res.notModified) board = res.data;
-  return board;
+while (true) {
+  const res = await client.odds("standard", {
+    region: "uk",
+    sports: "soccer_english_premier_league",
+    markets: "h2h",
+    bookmakers: "bet365",
+    exchanges: "smarkets",
+    format: "bare",
+  });
+  if (!res.notModified) events = res.data; // with format: "bare", data is the list of events itself
+  console.log(events.length, "events,", res.tokens.cost, "tokens"); // 0 tokens when nothing has changed
+  await new Promise((resolve) => setTimeout(resolve, 60_000));
 }
 ```
+
+- When anything in the list has changed, even the money available at an exchange, you get the whole new list, at the
+  call's full price.
+- Without `format: "bare"` an odds reply carries the time it was made, so its ETag changes and you pay for every call.
+- Name the markets you want. On `standard`, `dutching` and `raw`, a call that names none pays for every market in the
+  feed, even the ones your bookmakers don't have.
 
 ETags are kept in the client instance, so a new `OddsRelay()` starts with none.
 
@@ -227,7 +243,7 @@ strings like any other. A reply with no JSON body gets the code `http_<status>`.
 import { InsufficientTokensError, OddsRelayError } from "oddsrelay";
 
 try {
-  await client.odds("standard", { region: "uk" });
+  await client.odds("standard", { region: "uk", sports: "soccer", markets: "h2h", bookmakers: "ladbrokes" });
 } catch (err) {
   if (err instanceof InsufficientTokensError) {
     console.log(`needs ${err.cost}, ${err.remaining} left, resets ${err.resetsAt}`);
