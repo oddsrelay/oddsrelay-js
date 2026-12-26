@@ -97,7 +97,7 @@ One method per data, lookup and historical route. Filters go in a params object 
 |---|---|---|
 | `odds(type, params?, options?)` | `/v2/odds/{type}`: a matched board (`standard`, `2up`, `dutching`, `each-way`, `extra-place`, `bog`) | yes |
 | `raw(params?, options?)` | `/v2/odds/raw`: all bookmaker and exchange prices by event, paged with `cursor` | yes |
-| `event(id, params?, options?)` | `/v2/odds/event/{id}`: every price for one event | yes |
+| `event(id, params?, options?)` | `/v2/odds/event/{id}`: every price for one event. To pay for fewer markets, use `raw` with `eventIds` and `markets` | yes |
 | `sports(params?)` | `/v2/sports`: the sport keys you can filter on, paged | yes |
 | `events({ sport, ...params })` | `/v2/events`: events for one sport, paged | yes |
 | `eventsState(params?)` | `/v2/events/state`: each event's state in one region (scheduled, started, gone or merged); no tokens | yes |
