@@ -1,6 +1,6 @@
 {
   "name": "oddsrelay",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "TypeScript client for the OddsRelay sports betting odds API: bookmaker and exchange odds, matched boards, in-play and historical odds, with token-aware calls.",
   "keywords": [
     "odds",
